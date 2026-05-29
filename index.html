@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automatizacijų Valdymas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f7f5f0; /* Šviesi beige/smėlinė */
+        }
+
+        /* Atnaujinti jungiklio stiliai (Žalia/Emerald) */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #10b981; /* Emerald 500 */
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #10b981;
+        }
+        .toggle-checkbox:checked + .toggle-label:after {
+            transform: translateX(100%);
+            border-color: white;
+        }
+        .toggle-label {
+            width: 3.5rem;
+            height: 1.75rem;
+            background-color: #d6d3d1; /* Stone 300 */
+            border-radius: 9999px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+        }
+        .toggle-checkbox:disabled + .toggle-label {
+            opacity: 0.6;
+            cursor: wait;
+        }
+        .toggle-label:after {
+            content: '';
+            position: absolute;
+            top: 0.1875rem;
+            left: 0.1875rem;
+            width: 1.375rem;
+            height: 1.375rem;
+            background-color: white;
+            border-radius: 50%;
+            transition: transform 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        /* Aktyvaus taško švytėjimas (Emerald) */
+        .glow-dot-active {
+            box-shadow: 0 0 12px 2px rgba(16, 185, 129, 0.4);
+        }
+        
+        /* Stiklo efektas kortelėms - šviesus */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 relative overflow-hidden text-stone-800">
+
+    <!-- Naujas asimetriškas fono švytėjimas (Šilti atspalviai) -->
+    <div class="absolute top-0 left-0 w-[500px] h-[500px] bg-orange-200/40 blur-[120px] rounded-full pointer-events-none z-0"></div>
+    <div class="absolute bottom-0 right-0 w-[600px] h-[600px] bg-amber-200/30 blur-[150px] rounded-full pointer-events-none z-0"></div>
+
+    <!-- Pagrindinis konteineris su stiklo efektu -->
+    <main class="w-full max-w-4xl glass-panel rounded-2xl relative z-10 flex flex-col overflow-hidden shadow-xl">
+        
+        <!-- Nauja Hero antraštinė juosta su nuotrauka -->
+        <header class="relative px-8 py-12 border-b border-stone-200/60 overflow-hidden">
+            <!-- Hero foninė nuotrauka (pritaikyta beige/emerald temai) -->
+            <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80" alt="" class="absolute inset-0 w-full h-full object-cover opacity-60 mix-blend-multiply" />
+            
+            <!-- Gradiento perdengimas, kad tekstas išliktų ryškus -->
+            <div class="absolute inset-0 bg-gradient-to-r from-stone-50/95 via-stone-50/85 to-emerald-50/40"></div>
+
+            <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center space-x-4">
+                    <div class="p-3 bg-white/70 backdrop-blur-md rounded-xl border border-white/80 shadow-sm">
+                        <svg class="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-3xl text-stone-900 tracking-tight">Procesų Centras</h1>
+                        <p class="text-stone-600 text-sm font-medium mt-1">Sumanus automatizacijų ir duomenų valdymas</p>
+                    </div>
+                </div>
+                
+                <div id="system-status-badge" class="px-5 py-2.5 rounded-full border border-emerald-300/80 text-emerald-700 text-sm font-semibold bg-white/80 backdrop-blur-md flex items-center shadow-sm transition-all duration-300">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 mr-3 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.6)]"></span>
+                    Sistemos būsena: Aktyvi
+                </div>
+            </div>
+        </header>
+
+        <!-- Lango turinys -->
+        <div class="p-8">
+            
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-stone-900 tracking-tight">Srautų Apžvalga</h1>
+                <p class="text-stone-500 mt-2">Valdykite savo n8n automatizacijas vienoje vietoje.</p>
+            </div>
+
+            <!-- Statistikos kortelės -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-10">
+                <!-- Viso -->
+                <div class="bg-white/50 rounded-xl p-5 border border-stone-200/80 flex flex-col transition-transform hover:-translate-y-1 duration-300 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <p class="text-stone-500 text-sm font-medium">Iš viso procesų</p>
+                        <svg class="w-4 h-4 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                    </div>
+                    <p class="text-3xl font-bold text-stone-800" id="total-count">2</p>
+                </div>
+                <!-- Įjungtos -->
+                <div class="bg-white/50 rounded-xl p-5 border border-stone-200/80 flex flex-col transition-transform hover:-translate-y-1 duration-300 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <p class="text-stone-500 text-sm font-medium">Įjungtos</p>
+                        <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <p class="text-3xl font-bold text-emerald-600" id="active-count">1</p>
+                </div>
+                <!-- Aktyvumas -->
+                <div class="bg-white/50 rounded-xl p-5 border border-stone-200/80 flex flex-col transition-transform hover:-translate-y-1 duration-300 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <p class="text-stone-500 text-sm font-medium">Aktyvumo lygis</p>
+                        <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                    </div>
+                    <p class="text-3xl font-bold text-amber-600" id="active-process-count">50%</p>
+                </div>
+            </div>
+
+            <!-- Automatizacijų sąrašas -->
+            <div class="flex flex-col space-y-3">
+                
+                <!-- 1 Automatizacija -->
+                <div class="automation-item group flex items-center justify-between p-4 rounded-xl bg-white/40 border border-stone-200/80 hover:bg-white/80 hover:border-stone-300 transition-all duration-300 shadow-sm">
+                    <div class="flex items-center space-x-5">
+                        <div class="flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-lg bg-stone-100 text-stone-500">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <div class="status-dot w-2 h-2 rounded-full bg-stone-400 transition-colors duration-300"></div>
+                                <h3 class="automation-title text-base font-semibold text-stone-600 transition-colors duration-300">Laiškų perkėlimas į Google sheets</h3>
+                            </div>
+                            <p class="status-text text-xs text-stone-500 font-medium transition-colors duration-300 uppercase tracking-wider">Išjungta</p>
+                        </div>
+                    </div>
+                    <div class="relative inline-block align-middle select-none">
+                        <input type="checkbox" id="toggle-automation-1" class="automation-toggle toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer z-10 opacity-0" />
+                        <label for="toggle-automation-1" class="toggle-label block overflow-hidden h-6 rounded-full cursor-pointer"></label>
+                    </div>
+                </div>
+
+                <!-- 2 Automatizacija -->
+                <div class="automation-item group flex items-center justify-between p-4 rounded-xl bg-white/40 border border-stone-200/80 hover:bg-white/80 hover:border-stone-300 transition-all duration-300 shadow-sm">
+                    <div class="flex items-center space-x-5">
+                        <div class="flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-lg bg-stone-100 text-stone-500 group-hover:text-emerald-500 transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <div class="status-dot w-2 h-2 rounded-full bg-emerald-500 glow-dot-active transition-colors duration-300"></div>
+                                <h3 class="automation-title text-base font-semibold text-stone-900 transition-colors duration-300">Duomenų iš web svetainės perkėlimas į Google sheets</h3>
+                            </div>
+                            <p class="status-text text-xs text-emerald-600 font-medium transition-colors duration-300 uppercase tracking-wider">Įjungta</p>
+                        </div>
+                    </div>
+                    <div class="relative inline-block align-middle select-none">
+                        <input type="checkbox" id="toggle-automation-2" checked class="automation-toggle toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer z-10 opacity-0" />
+                        <label for="toggle-automation-2" class="toggle-label block overflow-hidden h-6 rounded-full cursor-pointer"></label>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Apatinė informacija -->
+        <div class="bg-white/30 border-t border-stone-200/60 px-8 py-4 flex justify-between items-center text-xs text-stone-500 font-medium">
+            <span>Paskutinis atnaujinimas: <span id="last-updated" class="text-stone-800">Kraunama…</span></span>
+            <span class="flex items-center gap-1">
+                <svg class="w-3 h-3 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                Sujungta su n8n API
+            </span>
+        </div>
+
+    </main>
+
+    <script>
+        const N8N_WEBHOOK_URL = 'https://n8n-production-b416.up.railway.app/webhook/83929e07-d055-42cb-a045-9c4cb5748ea4';
+        const N8N_POST_WEBHOOK_URL = 'https://n8n-production-b416.up.railway.app/webhook/f87b6bd3-a8ca-4ab0-a824-c25df5cabc28';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggles = document.querySelectorAll('.automation-toggle');
+            const totalCountEl = document.getElementById('total-count');
+            const activeCountEl = document.getElementById('active-count');
+            const activeProcessEl = document.getElementById('active-process-count');
+            const systemBadge = document.getElementById('system-status-badge');
+            const lastUpdatedEl = document.getElementById('last-updated');
+            let isSyncingFromServer = false;
+
+            function findAutomationItemByTitle(pavadinimas) {
+                const normalized = String(pavadinimas).trim();
+                for (const titleEl of document.querySelectorAll('.automation-title')) {
+                    if (titleEl.textContent.trim() === normalized) {
+                        return titleEl.closest('.automation-item');
+                    }
+                }
+                return null;
+            }
+
+            function parseStatusas(statusas) {
+                if (typeof statusas === 'boolean') return statusas;
+                if (typeof statusas === 'string') {
+                    const lower = statusas.trim().toLowerCase();
+                    return lower === 'true' || lower === '1' || lower === 'taip' || lower === 'įjungta';
+                }
+                return Boolean(statusas);
+            }
+
+            function updateDashboardState() {
+                const allToggles = document.querySelectorAll('.automation-toggle');
+                const totalAutomations = allToggles.length;
+                let activeCount = 0;
+
+                allToggles.forEach(toggle => {
+                    const itemContainer = toggle.closest('.automation-item');
+                    const dot = itemContainer.querySelector('.status-dot');
+                    const title = itemContainer.querySelector('.automation-title');
+                    const statusText = itemContainer.querySelector('.status-text');
+
+                    if (toggle.checked) {
+                        activeCount++;
+                        dot.classList.remove('bg-stone-400');
+                        dot.classList.add('bg-emerald-500', 'glow-dot-active');
+                        title.classList.remove('text-stone-600');
+                        title.classList.add('text-stone-900');
+                        statusText.classList.remove('text-stone-500');
+                        statusText.classList.add('text-emerald-600');
+                        statusText.textContent = 'ĮJUNGTA';
+                    } else {
+                        dot.classList.remove('bg-emerald-500', 'glow-dot-active');
+                        dot.classList.add('bg-stone-400');
+                        title.classList.remove('text-stone-900');
+                        title.classList.add('text-stone-600');
+                        statusText.classList.remove('text-emerald-600');
+                        statusText.classList.add('text-stone-500');
+                        statusText.textContent = 'IŠJUNGTA';
+                    }
+                });
+
+                totalCountEl.textContent = totalAutomations;
+                activeCountEl.textContent = activeCount;
+
+                const percentage = totalAutomations > 0
+                    ? Math.round((activeCount / totalAutomations) * 100)
+                    : 0;
+                activeProcessEl.textContent = `${percentage}%`;
+
+                if (activeCount > 0) {
+                    systemBadge.className = 'px-5 py-2.5 rounded-full border border-emerald-300/80 text-emerald-700 text-sm font-semibold bg-white/80 backdrop-blur-md flex items-center shadow-sm transition-all duration-300';
+                    systemBadge.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 mr-3 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.6)]"></span> Sistemos būsena: Aktyvi';
+                } else {
+                    systemBadge.className = 'px-5 py-2.5 rounded-full border border-stone-300/80 text-stone-600 text-sm font-semibold bg-white/80 backdrop-blur-md flex items-center shadow-sm transition-all duration-300';
+                    systemBadge.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-stone-400 mr-3"></span> Sistemos būsena: Neaktyvi';
+                }
+            }
+
+            function applyAutomationData(rows) {
+                isSyncingFromServer = true;
+
+                rows.forEach(row => {
+                    const item = findAutomationItemByTitle(row.Pavadinimas);
+                    if (!item) return;
+
+                    const toggle = item.querySelector('.automation-toggle');
+                    toggle.checked = parseStatusas(row.Statusas);
+
+                    const workflowId = row['Workflow ID'];
+                    if (workflowId != null && String(workflowId).trim()) {
+                        item.dataset.workflowId = String(workflowId).trim();
+                    }
+                    if (row.ID != null) {
+                        item.dataset.automationId = String(row.ID);
+                    }
+                });
+
+                isSyncingFromServer = false;
+                updateDashboardState();
+            }
+
+            function formatLastUpdated(date) {
+                return date.toLocaleString('lt-LT', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            }
+
+            async function fetchAutomationData() {
+                const response = await fetch(N8N_WEBHOOK_URL, {
+                    method: 'GET',
+                    headers: { Accept: 'application/json' }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`n8n atsakymas: ${response.status} ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                return Array.isArray(data) ? data : [data];
+            }
+
+            async function loadAutomationsFromN8n() {
+                lastUpdatedEl.textContent = 'Kraunama…';
+
+                try {
+                    const rows = await fetchAutomationData();
+                    applyAutomationData(rows);
+                    lastUpdatedEl.textContent = formatLastUpdated(new Date());
+                } catch (error) {
+                    console.error('Nepavyko gauti duomenų iš n8n:', error);
+                    lastUpdatedEl.textContent = 'Klaida gaunant duomenis';
+                    updateDashboardState();
+                }
+            }
+
+            async function postAutomationUpdate(item, statusas) {
+                const payload = {
+                    ID: item.dataset.automationId ? Number(item.dataset.automationId) : undefined,
+                    Pavadinimas: item.querySelector('.automation-title').textContent.trim(),
+                    Statusas: statusas,
+                    'Workflow ID': item.dataset.workflowId || ''
+                };
+
+                const response = await fetch(N8N_POST_WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`n8n POST atsakymas: ${response.status} ${response.statusText}`);
+                }
+            }
+
+            async function handleToggleChange(event) {
+                if (isSyncingFromServer) return;
+
+                const toggle = event.target;
+                const item = toggle.closest('.automation-item');
+                const newStatus = toggle.checked;
+                const previousStatus = !newStatus;
+
+                toggle.disabled = true;
+                lastUpdatedEl.textContent = 'Saugoma…';
+                updateDashboardState();
+
+                try {
+                    await postAutomationUpdate(item, newStatus);
+                    await loadAutomationsFromN8n();
+                } catch (error) {
+                    console.error('Nepavyko išsaugoti pakeitimo:', error);
+                    toggle.checked = previousStatus;
+                    updateDashboardState();
+                    lastUpdatedEl.textContent = 'Klaida išsaugant';
+                } finally {
+                    toggle.disabled = false;
+                }
+            }
+
+            toggles.forEach(toggle => {
+                toggle.addEventListener('change', handleToggleChange);
+            });
+
+            loadAutomationsFromN8n();
+        });
+    </script>
+</body>
+</html>
